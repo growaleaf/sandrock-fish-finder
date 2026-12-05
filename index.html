@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Time at Sandrock: Fish, Bait &amp; Fishing Spot Finder</title>
+<style>
+  :root {
+    --bg: #15171e;
+    --panel: #1f222c;
+    --border: #363a48;
+    --text: #e8e9ee;
+    --muted: #949aad;
+    --accent: #4c8c6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 4px;
+  }
+  h2 {
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+  }
+  p.sub {
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 0.9rem;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .tab-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input[type="text"], select {
+    padding: 10px;
+    font-size: 1rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 100%;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+  .controls > div {
+    flex: 1 1 180px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    margin-top: 16px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  th.active {
+    color: var(--text);
+  }
+  th .arrow {
+    font-size: 0.75em;
+    margin-left: 4px;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .empty {
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 12px 0;
+  }
+  .reset-btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .reset-btn:hover {
+    border-color: var(--accent);
+  }
+  .view {
+    display: none;
+  }
+  .view.active {
+    display: block;
+  }
+  .pill {
+    display: inline-block;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 8px;
+    margin: 2px 4px 2px 0;
+    font-size: 0.78rem;
+  }
+  footer {
+    color: var(--muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 32px;
+  }
+  footer p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>My Time at Sandrock: Fish, Bait &amp; Fishing Spot Finder</h1>
+  <p class="sub">Standing at a fishing spot with a fish you still need? Find the right bait and the right spot for all 27 fish and variants.</p>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tab-all">All fish</button>
+    <button type="button" class="tab-btn" id="tab-spot">By spot</button>
+    <button type="button" class="tab-btn" id="tab-bait">By bait</button>
+  </div>
+
+  <div class="view active" id="view-all">
+    <div class="panel">
+      <h2>Filters</h2>
+      <div class="controls">
+        <div>
+          <label for="variant-filter">Variant</label>
+          <select id="variant-filter">
+            <option value="">Any variant</option>
+          </select>
+        </div>
+        <div>
+          <label for="bait-filter">Bait</label>
+          <select id="bait-filter">
+            <option value="">Any bait</option>
+          </select>
+        </div>
+        <div>
+          <label for="spot-filter">Fishing spot</label>
+          <select id="spot-filter">
+            <option value="">Any spot</option>
+          </select>
+        </div>
+        <div style="flex: 1 1 100%;">
+          <label for="search-input">Search by name</label>
+          <input type="text" id="search-input" placeholder="e.g. Bullhead">
+        </div>
+        <div style="flex: 0 0 auto; align-self: flex-end;">
+          <button type="button" class="reset-btn" id="reset-btn">Reset filters</button>
+        </div>
+      </div>
+      <table id="fish-table">
+        <thead>
+          <tr>
+            <th data-key="number">#<span class="arrow"></span></th>
+            <th data-key="name">Name<span class="arrow"></span></th>
+            <th data-key="variant">Variant<span class="arrow"></span></th>
+            <th>Bait</th>
+            <th>Spots (bait)</th>
+          </tr>
+        </thead>
+        <tbody id="fish-tbody"></tbody>
+      </table>
+      <div id="fish-empty" class="empty" style="display:none;">No fish matches this filter combination.</div>
+    </div>
+  </div>
+
+  <div class="view" id="view-spot">
+    <div class="panel">
+      <h2>By spot</h2>
+      <div class="controls">
+        <div>
+          <label for="spot-pick">Fishing spot</label>
+          <select id="spot-pick"></select>
+        </div>
+      </div>
+      <table id="spot-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fish</th>
+            <th>Variant</th>
+            <th>Bait at this spot</th>
+          </tr>
+        </thead>
+        <tbody id="spot-tbody"></tbody>
+      </table>
+      <div id="spot-empty" class="empty" style="display:none;">No fish listed for this spot.</div>
+    </div>
+  </div>
+
+  <div class="view" id="view-bait">
+    <div class="panel">
+      <h2>By bait</h2>
+      <div class="controls">
+        <div>
+          <label for="bait-pick">Bait</label>
+          <select id="bait-pick"></select>
+        </div>
+      </div>
+      <table id="bait-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fish</th>
+            <th>Variant</th>
+            <th>Spots where this bait works</th>
+          </tr>
+        </thead>
+        <tbody id="bait-tbody"></tbody>
+      </table>
+      <div id="bait-empty" class="empty" style="display:none;">No fish listed for this bait.</div>
+    </div>
+  </div>
+
+  <footer id="disclosure">
+    <p>Data source: bloxodes.com, "My Time at Sandrock Fish" (https://bloxodes.com/wiki/my-time-at-sandrock/fish). Fetched 2026-12-05.</p>
+    <p>27 fish parsed: 10 Base, 8 Large, 9 King, matching the page's own section counts. Some fish are also catchable with Royal Bait at all seven fishing spots; that note is kept separate from the per-spot bait list because it is not a named spot. Single source; verify in game.</p>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  function uniqueSorted(arr) {
+    return Array.from(new Set(arr)).sort(function (a, b) { return a.localeCompare(b); });
+  }
+
+  function allSpotNames() {
+    var set = new Set();
+    FISH.forEach(function (f) {
+      f.spots.forEach(function (s) { set.add(s.spot); });
+    });
+    return Array.from(set).sort(function (a, b) { return a.localeCompare(b); });
+  }
+
+  function allBaitNames() {
+    var set = new Set();
+    FISH.forEach(function (f) {
+      f.baits.forEach(function (b) { set.add(b); });
+    });
+    return Array.from(set).sort(function (a, b) { return a.localeCompare(b); });
+  }
+
+  // ---- All fish view ----
+  var variantFilter = document.getElementById("variant-filter");
+  var baitFilter = document.getElementById("bait-filter");
+  var spotFilter = document.getElementById("spot-filter");
+  var searchInput = document.getElementById("search-input");
+  var resetBtn = document.getElementById("reset-btn");
+  var tbody = document.getElementById("fish-tbody");
+  var emptyMsg = document.getElementById("fish-empty");
+  var headers = document.querySelectorAll("#fish-table th[data-key]");
+
+  var allVariants = uniqueSorted(FISH.map(function (f) { return f.variant; }));
+  var allBaits = allBaitNames();
+  var allSpots = allSpotNames();
+
+  function fillSelect(sel, values) {
+    values.forEach(function (v) {
+      var opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      sel.appendChild(opt);
+    });
+  }
+
+  fillSelect(variantFilter, allVariants);
+  fillSelect(baitFilter, allBaits);
+  fillSelect(spotFilter, allSpots);
+
+  function matchesVariant(f, val) {
+    if (!val) return true;
+    return f.variant === val;
+  }
+
+  function matchesBait(f, val) {
+    if (!val) return true;
+    return f.baits.indexOf(val) !== -1;
+  }
+
+  function matchesSpot(f, val) {
+    if (!val) return true;
+    return f.spots.some(function (s) { return s.spot === val; });
+  }
+
+  var sortKey = "number";
+  var sortDir = 1;
+
+  function currentRows() {
+    var q = searchInput.value.trim().toLowerCase();
+    var variant = variantFilter.value;
+    var bait = baitFilter.value;
+    var spot = spotFilter.value;
+
+    var rows = FISH.filter(function (f) {
+      return matchesVariant(f, variant) &&
+        matchesBait(f, bait) &&
+        matchesSpot(f, spot) &&
+        (q.length === 0 || f.name.toLowerCase().indexOf(q) !== -1);
+    });
+
+    rows = rows.slice();
+    rows.sort(function (a, b) {
+      var av = a[sortKey];
+      var bv = b[sortKey];
+      var cmp;
+      if (typeof av === "number" || typeof bv === "number") {
+        cmp = (av || 0) - (bv || 0);
+      } else {
+        cmp = String(av || "").localeCompare(String(bv || ""));
+      }
+      if (cmp === 0) return a.number - b.number;
+      return sortDir * cmp;
+    });
+    return rows;
+  }
+
+  function appendCell(tr, content) {
+    var td = document.createElement("td");
+    if (content instanceof Node) {
+      td.appendChild(content);
+    } else {
+      td.textContent = content;
+    }
+    tr.appendChild(td);
+  }
+
+  function spotPills(spots, notes) {
+    var wrap = document.createElement("div");
+    spots.forEach(function (s) {
+      var pill = document.createElement("span");
+      pill.className = "pill";
+      pill.textContent = s.spot + (s.baits.length ? " (" + s.baits.join(", ") + ")" : "");
+      wrap.appendChild(pill);
+    });
+    notes.forEach(function (n) {
+      var pill = document.createElement("span");
+      pill.className = "pill";
+      pill.textContent = n;
+      wrap.appendChild(pill);
+    });
+    return wrap;
+  }
+
+  function render() {
+    var rows = currentRows();
+    tbody.innerHTML = "";
+    if (rows.length === 0) {
+      emptyMsg.style.display = "block";
+      return;
+    }
+    emptyMsg.style.display = "none";
+
+    rows.forEach(function (f) {
+      var tr = document.createElement("tr");
+      appendCell(tr, f.number);
+      appendCell(tr, f.name);
+      appendCell(tr, f.variant);
+      appendCell(tr, f.baits.join(", "));
+      appendCell(tr, spotPills(f.spots, f.notes));
+      tbody.appendChild(tr);
+    });
+  }
+
+  variantFilter.addEventListener("change", render);
+  baitFilter.addEventListener("change", render);
+  spotFilter.addEventListener("change", render);
+  searchInput.addEventListener("input", render);
+  resetBtn.addEventListener("click", function () {
+    variantFilter.value = "";
+    baitFilter.value = "";
+    spotFilter.value = "";
+    searchInput.value = "";
+    render();
+  });
+
+  headers.forEach(function (th) {
+    th.addEventListener("click", function () {
+      var key = th.getAttribute("data-key");
+      if (sortKey === key) {
+        sortDir = -sortDir;
+      } else {
+        sortKey = key;
+        sortDir = 1;
+      }
+      headers.forEach(function (h) {
+        h.classList.remove("active");
+        var arrow = h.querySelector(".arrow");
+        if (arrow) arrow.textContent = "";
+      });
+      th.classList.add("active");
+      var arrow = th.querySelector(".arrow");
+      if (arrow) arrow.textContent = sortDir === 1 ? "↑" : "↓";
+      render();
+    });
+  });
+
+  render();
+
+  // ---- By spot view ----
+  var spotPick = document.getElementById("spot-pick");
+  var spotTbody = document.getElementById("spot-tbody");
+  var spotEmpty = document.getElementById("spot-empty");
+  fillSelect(spotPick, allSpots);
+
+  function renderSpot() {
+    var spot = spotPick.value;
+    var rows = [];
+    FISH.forEach(function (f) {
+      f.spots.forEach(function (s) {
+        if (s.spot === spot) {
+          rows.push({ fish: f, baits: s.baits });
+        }
+      });
+      if (f.notes.indexOf("Royal Bait at all seven spots") !== -1) {
+        rows.push({ fish: f, baits: ["Royal Bait"] });
+      }
+    });
+    rows.sort(function (a, b) { return a.fish.number - b.fish.number; });
+
+    spotTbody.innerHTML = "";
+    if (rows.length === 0) {
+      spotEmpty.style.display = "block";
+      return;
+    }
+    spotEmpty.style.display = "none";
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      appendCell(tr, r.fish.number);
+      appendCell(tr, r.fish.name);
+      appendCell(tr, r.fish.variant);
+      appendCell(tr, r.baits.join(", "));
+      spotTbody.appendChild(tr);
+    });
+  }
+
+  spotPick.addEventListener("change", renderSpot);
+  if (allSpots.length > 0) {
+    spotPick.value = allSpots[0];
+  }
+  renderSpot();
+
+  // ---- By bait view ----
+  var baitPick = document.getElementById("bait-pick");
+  var baitTbody = document.getElementById("bait-tbody");
+  var baitEmpty = document.getElementById("bait-empty");
+  fillSelect(baitPick, allBaits);
+
+  function renderBait() {
+    var bait = baitPick.value;
+    var rows = [];
+    FISH.forEach(function (f) {
+      if (f.baits.indexOf(bait) === -1) return;
+      var spots = f.spots.filter(function (s) { return s.baits.indexOf(bait) !== -1; }).map(function (s) { return s.spot; });
+      rows.push({ fish: f, spots: spots });
+    });
+    rows.sort(function (a, b) { return a.fish.number - b.fish.number; });
+
+    baitTbody.innerHTML = "";
+    if (rows.length === 0) {
+      baitEmpty.style.display = "block";
+      return;
+    }
+    baitEmpty.style.display = "none";
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      appendCell(tr, r.fish.number);
+      appendCell(tr, r.fish.name);
+      appendCell(tr, r.fish.variant);
+      appendCell(tr, r.spots.length ? r.spots.join(", ") : "all seven spots");
+      baitTbody.appendChild(tr);
+    });
+  }
+
+  baitPick.addEventListener("change", renderBait);
+  if (allBaits.length > 0) {
+    baitPick.value = allBaits[0];
+  }
+  renderBait();
+
+  // ---- Tabs ----
+  var tabAll = document.getElementById("tab-all");
+  var tabSpot = document.getElementById("tab-spot");
+  var tabBait = document.getElementById("tab-bait");
+  var viewAll = document.getElementById("view-all");
+  var viewSpot = document.getElementById("view-spot");
+  var viewBait = document.getElementById("view-bait");
+
+  function activate(tab, view) {
+    [tabAll, tabSpot, tabBait].forEach(function (t) { t.classList.remove("active"); });
+    [viewAll, viewSpot, viewBait].forEach(function (v) { v.classList.remove("active"); });
+    tab.classList.add("active");
+    view.classList.add("active");
+  }
+
+  tabAll.addEventListener("click", function () { activate(tabAll, viewAll); });
+  tabSpot.addEventListener("click", function () { activate(tabSpot, viewSpot); });
+  tabBait.addEventListener("click", function () { activate(tabBait, viewBait); });
+})();
+</script>
+</body>
+</html>
